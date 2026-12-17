@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Matchday Planner</title>
+<meta name="claude:search" content="Кликабельный прототип мобильного приложения для болельщиков: карта личных отметок с фото и заметками, соло- и групповые выезды на матчи, профиль со статистикой. Нижняя навигация из четырёх вкладок. Тёмно-зелёная палитра с жёлтым акцентом. Похоже на дневник посещённых матчей и планировщик поездок.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F6F1;--surf:#fff;--ink:#14201A;--mute:#64736B;--line:#DDE3DB;--turf:#1F6B45;--turf-d:#154A31;--lamp:#F2D13B;--on-lamp:#1c1a05;--map:#E6ECE2;--road:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1713;--surf:#17231D;--ink:#EEF3EC;--mute:#93A59B;--line:#26362E;--turf:#3FA070;--turf-d:#2B7A53;--map:#14211B;--road:#1E2F27}}
+:root[data-theme="dark"]{--bg:#0E1713;--surf:#17231D;--ink:#EEF3EC;--mute:#93A59B;--line:#26362E;--turf:#3FA070;--turf-d:#2B7A53;--map:#14211B;--road:#1E2F27}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;display:flex;justify-content:center}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.app{width:100%;max-width:480px;min-height:100vh;position:relative;padding-bottom:88px}
+.tab{display:none;padding:20px 18px}
+.tab.on{display:block}
+h1{font-size:30px;line-height:1.05;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:18px;margin:22px 0 10px;font-weight:600}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.match{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left}
+.match b{font-size:16px}.match small{display:block;color:var(--mute);margin-top:2px}
+.chip{display:inline-block;padding:4px 10px;border-radius:99px;font-size:13px;background:var(--line);color:var(--ink)}
+.chip.g{background:var(--lamp);color:var(--on-lamp);font-weight:600}
+.btn{background:var(--turf);color:#fff;border-radius:12px;padding:11px 16px;font-weight:600}
+.btn.l{background:var(--lamp);color:var(--on-lamp)}
+.btn.o{background:none;border:1px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surf);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;font-size:12px;color:var(--mute);border-radius:12px}
+.nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--turf);font-weight:600}
+.nav button.on svg{stroke-width:2.4}
+/* map */
+.map{position:relative;height:380px;border-radius:18px;overflow:hidden;background:var(--map);border:1px solid var(--line)}
+.map svg.roads{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);width:34px;height:34px}
+.pin i{display:block;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--turf);border:3px solid var(--surf);box-shadow:0 2px 6px #0004;margin:0 auto}
+.pin i::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--surf)}
+.pin.sel i{background:var(--lamp);transform:rotate(-45deg) scale(1.25)}
+.pin.stad i{background:var(--mute)}
+.plabel{position:absolute;transform:translate(-50%,6px);font-size:11px;color:var(--mute);white-space:nowrap;pointer-events:none}
+.sheet{background:var(--surf);border:1px solid var(--line);border-radius:18px;margin-top:12px;overflow:hidden}
+.photo{height:130px;background:linear-gradient(135deg,var(--turf-d),var(--turf) 55%,var(--lamp));position:relative}
+.photo span{position:absolute;left:12px;bottom:10px;color:#fff;font-weight:800;font-size:22px;text-shadow:0 1px 8px #0008}
+.sheet .in{padding:14px}
+.sheet p{margin:8px 0;line-height:1.45}
+/* trips */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:12px;padding:3px;margin-bottom:14px}
+.seg button{padding:9px;border-radius:10px;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px #0002}
+.tl{position:relative;margin:6px 0 0 8px;padding-left:20px;border-left:2px solid var(--line)}
+.tl div{position:relative;margin-bottom:14px}
+.tl div::before{content:"";position:absolute;left:-27px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--turf);border:2px solid var(--bg)}
+.tl small{color:var(--mute);display:block}
+.ck{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.ck u{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;text-decoration:none;flex:none}
+.ck.d u{background:var(--turf);border-color:var(--turf);color:#fff}
+.ck.d span{text-decoration:line-through;color:var(--mute)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;border:2px solid var(--surf);margin-right:-8px}
+.group-only{display:none}.is-group .group-only{display:block}.is-group .solo-only{display:none}
+/* profile */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats div{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font-size:26px;font-weight:800;color:var(--turf)}
+.stats small{color:var(--mute)}
+.me{display:flex;gap:14px;align-items:center}
+.me .big{width:64px;height:64px;border-radius:50%;background:var(--lamp);color:var(--on-lamp);display:grid;place-items:center;font-size:26px;font-weight:800}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+.wide{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="tab on" id="home">
+  <h1>Ближайшие матчи</h1>
+  <p class="sub">Выберите игру и запланируйте выезд</p>
+  <div class="card"><button class="match" onclick="newTrip('Арсенал — Челси')"><span><b>Арсенал — Челси</b><small>Лондон, Emirates · сб, 18:30</small></span><span class="chip g">Выезд</span></button></div>
+  <div class="card"><button class="match" onclick="newTrip('Реал — Барселона')"><span><b>Реал — Барселона</b><small>Мадрид, Бернабеу · вс, 21:00</small></span><span class="chip g">Выезд</span></button></div>
+  <div class="card"><button class="match" onclick="newTrip('Милан — Интер')"><span><b>Милан — Интер</b><small>Милан, Сан-Сиро · 21 дек, 20:45</small></span><span class="chip g">Выезд</span></button></div>
+  <h2>Ваши выезды</h2>
+  <div class="card"><button class="match" onclick="go('trips')"><span><b>Арсенал — Челси</b><small>Группа · 4 человека</small></span><span class="chip">Открыть</span></button></div>
+</section>
+
+<section class="tab" id="map">
+  <h1>Моя карта</h1>
+  <p class="sub">Нажмите на точку, чтобы открыть воспоминание</p>
+  <div class="map" id="mapbox">
+    <svg class="roads" viewBox="0 0 400 380" preserveAspectRatio="none"><g fill="none" stroke="var(--road)" stroke-width="7" stroke-linecap="round"><path d="M-10 90 C120 70 200 140 410 110"/><path d="M60 -10 C90 120 40 250 110 390"/><path d="M-10 280 C150 250 260 320 410 260"/><path d="M300 -10 C280 130 330 220 290 390"/></g><g fill="none" stroke="var(--road)" stroke-width="3"><path d="M-10 190 L410 200"/><path d="M190 -10 L180 390"/></g></svg>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <div class="row" style="margin-top:12px"><button class="btn l" onclick="addPin()">Отметить точку</button><span class="chip">Серые — стадионы</span></div>
+</section>
+
+<section class="tab" id="trips">
+  <h1>Выезды</h1>
+  <p class="sub">Один или с друзьями — всё в одном месте</p>
+  <div class="seg"><button class="on" id="bSolo" onclick="mode(false)">Соло</button><button id="bGroup" onclick="mode(true)">Группа</button></div>
+  <div id="trip">
+    <div class="card"><b style="font-size:18px">Арсенал — Челси</b><small style="display:block;color:var(--mute);margin:2px 0 10px">Emirates Stadium · сб, 18:30 · +7°, возможен дождь</small>
+      <div class="row group-only" style="margin-bottom:10px"><div style="display:flex;padding-left:8px"><span class="av" style="background:#1F6B45">Я</span><span class="av" style="background:#C2512E">Ал</span><span class="av" style="background:#3A64C8">Ди</span><span class="av" style="background:#8A4FB5">Ма</span></div><span class="chip" style="margin-left:14px">4 едут</span></div>
+      <div class="row solo-only"><button class="btn l" onclick="mode(true);toast('Выезд стал групповым — отправьте ссылку друзьям')">Пригласить друзей</button></div>
+      <div class="row group-only"><button class="btn o" onclick="toast('Ссылка-приглашение скопирована')">Скопировать ссылку</button><button class="btn o" onclick="toast('Чат группы откроется здесь')">Чат</button></div>
+    </div>
+    <h2>План дня</h2>
+    <div class="tl">
+      <div><b>13:00 Сбор</b><small class="group-only">Метро Finsbury Park, у входа</small><small class="solo-only">Выезд из дома</small></div>
+      <div><b>15:30 Бар перед матчем</b><small>The Gunners Pub, 400 м от стадиона</small></div>
+      <div><b>17:30 Вход на стадион</b><small>Сектор Q, ворота C, ряд 12</small></div>
+      <div><b>20:45 Возвращение</b><small>Метро закрывают на вход, идём к станции Drayton Park</small></div>
+    </div>
+    <h2>Чек-лист</h2>
+    <div id="ck"></div>
+    <div class="group-only">
+      <h2>Расходы группы</h2>
+      <div class="card"><div class="row" style="justify-content:space-between"><span>Билеты</span><b>4 × 85 £</b></div><div class="row" style="justify-content:space-between;margin-top:6px"><span>Бар</span><b>62 £</b></div><p style="margin:10px 0 0;color:var(--mute);font-size:14px">Алекс должен вам 15,5 £. Это расчёт, платежей в приложении нет.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="profile">
+  <div class="me"><div class="big">Я</div><div><h1 style="margin:0">Мой профиль</h1><div class="sub" style="margin:2px 0 0">Болельщик с 2019 года</div></div></div>
+  <div class="stats"><div><b>23</b><small>матча</small></div><div><b>9</b><small>стадионов</small></div><div><b>4</b><small>страны</small></div></div>
+  <h2>Воспоминания</h2>
+  <div id="feed"></div>
+  <div class="card"><b>Видимость отметок</b><div class="row" style="margin-top:10px" id="priv"><button class="chip g" onclick="priv(this)">Только я</button><button class="chip" onclick="priv(this)">Друзья</button><button class="chip" onclick="priv(this)">Все</button></div></div>
+  <div class="card"><b>Скоро</b><p class="sub" style="margin:6px 0 0">Достижения, фото-альбом группы, итоги сезона</p></div>
+</section>
+
+</div>
+
+<nav class="nav" aria-label="Основная навигация">
+  <button class="on" data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Главная</button>
+  <button data-t="map"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Карта</button>
+  <button data-t="trips"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M9 6V4h6v2M3 12h18"/></svg>Выезды</button>
+  <button data-t="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Профиль</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+var places=[
+{n:'Emirates, Лондон',x:62,y:30,d:'12 окт 2024',m:'Арсенал 2:1 Тоттенхэм',t:'Первый лондонский дерби вживую. Орали так, что к концу сел голос.',st:0},
+{n:'Камп Ноу, Барселона',x:28,y:68,d:'3 мар 2023',m:'Барселона 3:0 Хетафе',t:'Сели высоко, но видно всё поле. Лучший хот-дог сезона у входа 14.',st:0},
+{n:'Сан-Сиро, Милан',x:78,y:72,d:'17 сен 2022',m:'Милан 2:0 Дженоа',t:'Туман, огни, дым от файеров. Фото с ворот лучше, чем с трибуны.',st:0},
+{n:'Бернабеу',x:40,y:44,d:'',m:'Стадион, ещё не были',t:'Хочу попасть в этом сезоне.',st:1}];
+var cur=0,pins=places.slice();
+var $=function(s){return document.querySelector(s)};
+function go(t){document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.id===t)});document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});window.scrollTo(0,0)}
+document.querySelectorAll('.nav button').forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
+function toast(s){var t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},2200)}
+function drawMap(){var box=$('#mapbox');box.querySelectorAll('.pin,.plabel').forEach(function(e){e.remove()});
+pins.forEach(function(p,i){var b=document.createElement('button');b.className='pin'+(i===cur?' sel':'')+(p.st?' stad':'');b.style.left=p.x+'%';b.style.top=p.y+'%';b.setAttribute('aria-label',p.n);b.innerHTML='<i></i>';b.onclick=function(){cur=i;drawMap();sheet()};box.appendChild(b);
+var l=document.createElement('div');l.className='plabel';l.style.left=p.x+'%';l.style.top=p.y+'%';l.textContent=p.n.split(',')[0];box.appendChild(l)})}
+function sheet(){var p=pins[cur];$('#sheet').innerHTML='<div class="photo"><span>'+p.n+'</span></div><div class="in"><div class="row"><span class="chip g">'+p.m+'</span>'+(p.d?'<span class="chip">'+p.d+'</span>':'')+'</div><p>'+p.t+'</p><div class="row"><button class="btn o" onclick="toast(\'Здесь будет выбор фото\')">Добавить фото</button><button class="btn o" onclick="toast(\'Редактор заметки\')">Изменить</button></div></div>'}
+function addPin(){pins.push({n:'Новая точка',x:20+Math.random()*60,y:20+Math.random()*60,d:'сегодня',m:'Матч не выбран',t:'Напишите, что здесь было.',st:0});cur=pins.length-1;drawMap();sheet();toast('Точка добавлена')}
+function mode(g){$('#trip').classList.toggle('is-group',g);$('#bGroup').classList.toggle('on',g);$('#bSolo').classList.toggle('on',!g)}
+var items=[['Билет',1],['Шарф',1],['Зарядка',0],['Паспорт',0],['Дождевик',0]];
+function ck(){$('#ck').innerHTML='';items.forEach(function(it,i){var b=document.createElement('button');b.className='ck'+(it[1]?' d':'');b.innerHTML='<u>'+(it[1]?'✓':'')+'</u><span>'+it[0]+'</span>';b.onclick=function(){it[1]^=1;ck()};$('#ck').appendChild(b)})}
+function newTrip(n){go('trips');toast('Выезд «'+n+'» создан')}
+function priv(b){document.querySelectorAll('#priv .chip').forEach(function(c){c.classList.remove('g')});b.classList.add('g');toast('Видимость: '+b.textContent.toLowerCase())}
+function feed(){$('#feed').innerHTML=places.filter(function(p){return !p.st}).map(function(p,i){return '<div class="card"><button class="match" onclick="cur='+i+';go(\'map\');drawMap();sheet()"><span><b>'+p.m+'</b><small>'+p.n+' · '+p.d+'</small></span><span class="chip">На карте</span></button></div>'}).join('')}
+mode(false);ck();drawMap();sheet();feed();
+</script>
+</body>
+</html>
