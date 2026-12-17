@@ -7,15 +7,55 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role { CREATOR TEAM MODERATOR USER }
-enum TripType { SOLO GROUP }
-enum TripStatus { PLANNED DONE CANCELLED }
-enum RequestKind { REQUEST INVITE }      // REQUEST: человек просит войти, INVITE: организатор приглашает
-enum RequestStatus { PENDING ACCEPTED DECLINED }
-enum CommentsMode { ALL FRIENDS OFF }
-enum MessageKind { TEXT SYSTEM }          // SYSTEM: "@ник изменил время сбора"
-enum NotificationType { FRIEND_REQUEST TRIP_REQUEST TRIP_INVITE COMMENT }
-enum ReportStatus { OPEN RESOLVED }
+enum Role { 
+  CREATOR 
+  TEAM 
+  MODERATOR 
+  USER 
+}
+
+enum TripType { 
+  SOLO 
+  GROUP 
+}
+
+enum TripStatus { 
+  PLANNED 
+  DONE 
+  CANCELLED 
+}
+enum RequestKind { 
+  REQUEST 
+  INVITE 
+}      // REQUEST: человек просит войти, INVITE: организатор приглашает
+enum RequestStatus { 
+  PENDING 
+  ACCEPTED 
+  DECLINED 
+}
+
+enum CommentsMode { 
+  ALL 
+  FRIENDS 
+  OFF 
+}
+
+enum MessageKind { 
+  TEXT 
+  SYSTEM 
+}          // SYSTEM: "@ник изменил время сбора"
+
+enum NotificationType { 
+  FRIEND_REQUEST 
+  TRIP_REQUEST 
+  TRIP_INVITE 
+  COMMENT 
+}
+
+enum ReportStatus { 
+  OPEN 
+  RESOLVED 
+}
 
 model User {
   id               String   @id @default(cuid())
